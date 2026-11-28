@@ -1,0 +1,56 @@
+name: build-windows
+on: [workflow_dispatch, push]
+permissions:
+  contents: write
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          check-latest: true
+
+      - name: Restore Go module cache
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: gomod-wapolice-win-${{ github.sha }}
+          restore-keys: gomod-wapolice-win-
+
+      - name: Build WhatsApp bridge
+        run: |
+          cd bridge
+          go build -trimpath -ldflags "-s -w" -o ../wapolice-bridge.exe .
+
+      - uses: jurplel/install-qt-action@v4
+        with: { version: '6.7.*', arch: win64_msvc2019_64, cache: true }
+
+      - name: Configure
+        run: cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build app
+        run: cmake --build build --config Release
+
+      - name: Package
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item build/Release/WhatsAppPolice.exe dist/
+          windeployqt --release --no-translations --no-system-d3d-compiler dist/WhatsAppPolice.exe
+          Copy-Item wapolice-bridge.exe dist/
+          Compress-Archive -Path dist/* -DestinationPath WhatsAppPolice-win64.zip
+          Get-ChildItem dist | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with: { name: WhatsAppPolice-win64, path: WhatsAppPolice-win64.zip }
+
+      - name: Publish release
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: WhatsApp Police for Windows
+          files: WhatsAppPolice-win64.zip
