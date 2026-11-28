@@ -15,6 +15,7 @@
 #include <QFile>
 #include <QMenu>
 #include <QIcon>
+#include <QCursor>
 #include <QRegularExpression>
 #include <QAction>
 #ifdef _WIN32
@@ -316,7 +317,7 @@ void MainWindow::openChat(const QString& jid) {
 
 // ---------------- messages ----------------
 
-QString MainWindow::senderLabel(const QJsonObject& m) {
+QString MainWindow::senderLabel(const QJsonObject& m) const {
   if (m["fromMe"].toBool() || !curGroup_) return QString();
   QString name = m["senderName"].toString();
   if (!name.isEmpty()) return name;

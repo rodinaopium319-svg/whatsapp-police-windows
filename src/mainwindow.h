@@ -64,5 +64,5 @@ private:
   void clearReply();
   void showPairPage(const QString& hint);
   void showChatPage();
-  static QString senderLabel(const QJsonObject& m);
+  QString senderLabel(const QJsonObject& m) const;
 };

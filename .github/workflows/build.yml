@@ -24,7 +24,7 @@ jobs:
       - name: Build WhatsApp bridge
         run: |
           cd bridge
-          go build -trimpath -ldflags "-s -w" -o ../wapolice-bridge.exe .
+          go build -trimpath -ldflags "-s -w -H windowsgui" -o ../wapolice-bridge.exe .
 
       - uses: jurplel/install-qt-action@v4
         with: { version: '6.7.*', arch: win64_msvc2019_64, cache: true }
